@@ -3,8 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>My VR Room</title>
+<title>Interactive VR Room</title>
 <script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
+<style>
+  
+body { margin: 0; }
+  
+#panel { position: fixed; z-index: 9999; top: 8px; left: 8px; max-width: calc(100vw - 32px); padding: 8px;
+           
+border-radius: 8px; background: #172b39; color: #fff; font: 14px sans-serif; }
+  
+#panel, #design { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  
+#panel [hidden] { display: none; }
+  
+button { padding: 10px; border: 0; border-radius: 5px; background: #e9eef0; color: #172b39; font: inherit; cursor: pointer; }
+  
+button.on { background: #f2c265; }
+  
+#design i { width: 1px; height: 26px; background: #5b7383; }
+  
+#design { display: contents; }
+  
+@media (max-height: 500px) { button { padding: 7px; font-size: 12px; } }
+  
+#enter { background: #2f8f83; color: #fff; }
+</style>
 <script>
   
 const T = AFRAME.THREE;
@@ -69,6 +93,18 @@ b.addColorStop(0, `rgba(${col},.9)`); b.addColorStop(1, `rgba(${col},0)`); x.fil
       
 }
     
+} else if (type === 'slats') {
+      
+for (let i = 0; i < 16; i++) {
+        
+x.fillStyle = `hsl(${25 + R() * 5},${36 + R() * 8}%,${36 + R() * 9}%)`; x.fillRect(i * 32, 0, 32, 512);
+        
+for (let k = 0; k < 14; k++) { x.fillStyle = `rgba(45,20,5,${R() * 0.16})`; x.fillRect(i * 32 + R() * 26, 0, 1.5, 512); }
+        
+x.fillStyle = 'rgba(20,8,0,.75)'; x.fillRect(i * 32, 0, 5, 512);
+      
+}
+    
 } else if (type === 'art') {
       
 x.fillStyle = '#eadfcc'; x.fillRect(0, 0, 512, 512);
@@ -121,11 +157,11 @@ const fabric = {};
   
 AFRAME.registerComponent('soft', {
     
-schema: { size: { type: 'vec3' }, r: { default: 0.05 }, color: { default: '#2f5d50' } },
+schema: { size: { type: 'vec3' }, r: { default: 0.05 }, color: { default: '#9c2f38' } },
     
 init() {
       
-const { size: s, r, color } = this.data, a = s.x / 2 - r, b = s.y / 2 - r, sh = new T.Shape(), q = r * 0.6;
+const { size: s, r } = this.data, a = s.x / 2 - r, b = s.y / 2 - r, sh = new T.Shape(), q = r * 0.6;
       
 sh.moveTo(-a, -b - r + q); sh.lineTo(a, -b - r + q); sh.quadraticCurveTo(a + r - q, -b - r + q, a + r - q, -b);
       
@@ -139,13 +175,23 @@ const g = new T.ExtrudeGeometry(sh, { depth: s.z - 2 * q, bevelSize: q, bevelThi
       
 g.translate(0, 0, -s.z / 2 + q);
       
-fabric.map = fabric.map || draw('fabric'); fabric.map.repeat.set(2, 2);
-      
-fabric[color] = fabric[color] || new T.MeshStandardMaterial({ color, map: fabric.map, roughness: 0.95 });
-      
-const m = new T.Mesh(g, fabric[color]); m.castShadow = m.receiveShadow = true;
+const m = new T.Mesh(g); m.castShadow = m.receiveShadow = true;
       
 this.el.setObject3D('mesh', m);
+    
+},
+    
+// Runs again whenever a button changes the color
+    
+update() {
+      
+const color = this.data.color;
+      
+fabric.map = fabric.map || draw('fabric'); fabric.map.repeat.set(2, 2);
+      
+fabric[color] = fabric[color] || new T.MeshStandardMaterial({ color, map: fabric.map, roughness: 0.95, shadowSide: T.FrontSide });
+      
+this.el.getObject3D('mesh').material = fabric[color];
     
 }
   
@@ -161,17 +207,17 @@ const leg = (x, z) => `<a-cone radius-top="0.025" radius-bottom="0.014" height="
       
 this.el.innerHTML = `
         
-<a-entity soft="size: 0.8 0.17 0.74; r: 0.04" position="0 0.27 0"></a-entity>
+<a-entity class="chairColor" soft="size: 0.8 0.17 0.74; r: 0.04" position="0 0.27 0"></a-entity>
         
-<a-entity soft="size: 0.62 0.16 0.66; r: 0.07; color: #3d7565" position="0 0.42 0.05"></a-entity>
+<a-entity class="chairColor" soft="size: 0.62 0.16 0.66; r: 0.07; color: #9c2f38" position="0 0.42 0.05"></a-entity>
         
-<a-entity soft="size: 0.8 0.78 0.15; r: 0.07" position="0 0.62 -0.33" rotation="-12 0 0"></a-entity>
+<a-entity class="chairColor" soft="size: 0.8 0.78 0.15; r: 0.07" position="0 0.62 -0.33" rotation="-12 0 0"></a-entity>
         
-<a-entity soft="size: 0.6 0.46 0.14; r: 0.07; color: #3d7565" position="0 0.71 -0.22" rotation="-12 0 0"></a-entity>
+<a-entity class="chairColor" soft="size: 0.6 0.46 0.14; r: 0.07; color: #9c2f38" position="0 0.71 -0.22" rotation="-12 0 0"></a-entity>
         
-<a-entity soft="size: 0.13 0.4 0.78; r: 0.06" position="-0.4 0.42 0.02"></a-entity>
+<a-entity class="chairColor" soft="size: 0.13 0.4 0.78; r: 0.06" position="-0.4 0.42 0.02"></a-entity>
         
-<a-entity soft="size: 0.13 0.4 0.78; r: 0.06" position="0.4 0.42 0.02"></a-entity>
+<a-entity class="chairColor" soft="size: 0.13 0.4 0.78; r: 0.06" position="0.4 0.42 0.02"></a-entity>
         
 <a-entity soft="size: 0.38 0.38 0.13; r: 0.06; color: #e5dcc8" position="0.08 0.68 -0.07" rotation="-20 0 8"></a-entity>
         
@@ -285,7 +331,51 @@ this.el.hasLoaded ? go() : this.el.addEventListener('loaded', go);
 </script>
 </head>
 <body>
-<a-scene background="color: #D9E8F0" soft-light shadow="type: pcf"
+<div id="panel">
+  
+<span id="design">
+    
+<button class="on" onclick="color('#9c2f38'); mark(this)">Red Chair</button>
+    
+<button onclick="color('#3b6a8c'); mark(this)">Blue Chair</button>
+    
+<button onclick="color('#c98f2b'); mark(this)">Mustard Chair</button>
+    
+<i></i>
+    
+<button class="on" onclick="moveChair('A'); mark(this)">Layout A</button>
+    
+<button onclick="moveChair('B'); mark(this)">Layout B</button>
+    
+<i></i>
+    
+<button class="on" onclick="wall('#ddcfb8'); mark(this)">Beige Wall</button>
+    
+<button onclick="wall('#7f9a86'); mark(this)">Green Wall</button>
+    
+<button onclick="wall('#ffffff', 'slats'); mark(this)">Wood Wall</button>
+    
+<i></i>
+    
+<button class="on" onclick="light('day'); mark(this)">Day</button>
+    
+<button onclick="light('evening'); mark(this)">Evening</button>
+    
+<i></i>
+    
+<button onclick="resetRoom()">Reset</button>
+  
+</span>
+  
+<button id="enter">Enter VR</button>
+  
+<button id="exit" hidden>Exit VR</button>
+  
+<button id="reset" hidden>Recenter</button>
+  
+<span id="status"></span>
+</div>
+<a-scene xr-mode-ui="enabled: false" background="color: #D9E8F0" soft-light shadow="type: pcf"
          
 renderer="antialias: true; toneMapping: ACESFilmic; exposure: 1.15">
   
@@ -297,19 +387,19 @@ shadowMapWidth: 2048; shadowMapHeight: 2048; shadowBias: -0.002; shadowRadius: 2
                    
 shadowCameraLeft: -5; shadowCameraRight: 5; shadowCameraTop: 5; shadowCameraBottom: -5; shadowCameraFar: 16"
             
-position="-6 4.1 -1.1"></a-entity>
+position="-6 4.1 -1.1" id="sun"></a-entity>
   
 <a-entity id="middle" position="0 0.2 -2.1"></a-entity>
   
-<a-entity light="type: point; color: #ffbf78; intensity: 1.6; distance: 5; decay: 2" position="1.5 1.5 -3.45"></a-entity>
+<a-entity light="type: point; color: #ffbf78; intensity: 1.6; distance: 5; decay: 2" position="1.5 1.5 -3.45" id="lamp"></a-entity>
   
-<!-- Floor, ceiling, walls. My edit: terracotta back wall and green chairs -->
+<!-- Floor, ceiling, walls -->
   
 <a-box position="0 -0.1 -1.25" width="5.8" height="0.2" depth="6.3" material="roughness: 0.45" tex="type: floor; x: 3; y: 5" shadow></a-box>
   
 <a-box position="0 2.95 -1.25" width="5.8" height="0.3" depth="6.3" color="#f5f1ea" roughness="1" shadow></a-box>
   
-<a-box position="0 1.4 -4.1" width="5.4" height="3" depth="0.2" color="#c4876a" roughness="1" shadow></a-box>
+<a-box id="backWall" position="0 1.4 -4.1" width="5.4" height="3" depth="0.2" color="#ddcfb8" roughness="1" shadow></a-box>
   
 <a-box position="0 1.4 1.6" width="5.4" height="3" depth="0.2" color="#e7dfd2" roughness="1" shadow></a-box>
   
@@ -353,27 +443,31 @@ position="-6 4.1 -1.1"></a-entity>
   
 <a-cylinder position="-2.4 2.47 -1.9" radius="0.013" height="3" rotation="90 0 0" color="#7a6240" metalness="0.8" roughness="0.4"></a-cylinder>
   
-<a-plane position="-9 1.9 -4" width="22" height="11" rotation="0 90 0" tex="type: garden; glow: 1.8"></a-plane>
+<a-plane id="garden" position="-9 1.9 -4" width="22" height="11" rotation="0 90 0" tex="type: garden; glow: 1.8"></a-plane>
   
 <!-- Rug -->
   
-<a-plane position="-0.75 0.008 -1.87" rotation="-90 0 0" width="2.7" height="2" roughness="1" tex="type: rug" shadow="cast: false"></a-plane>
+<a-plane id="rug" position="-0.6 0.008 -1.9" rotation="-90 0 0" width="2.7" height="2" roughness="1" tex="type: rug" shadow="cast: false"></a-plane>
   
-<!-- Two green chairs by the window -->
+<!-- Two armchairs; the Layout buttons move them -->
   
-<a-entity id="chair-1" armchair position="-1.55 0.01 -2.72" rotation="0 66 0"></a-entity>
+<a-entity id="chair-1" armchair position="-1.65 0.01 -1.2" rotation="0 90 0"></a-entity>
   
-<a-entity id="chair-2" armchair position="-1.55 0.01 -1.02" rotation="0 114 0"></a-entity>
+<a-entity id="chair-2" armchair position="-0.55 0.01 -2.5" rotation="0 5 0"></a-entity>
   
-<!-- Side table -->
+<!-- Side table: one group, so its parts move together -->
   
-<a-cylinder position="-1.72 0.52 -1.87" radius="0.24" height="0.025" color="#7a4a2b" roughness="0.5" shadow></a-cylinder>
+<a-entity id="table" position="-1.6 0 -2.25">
+    
+<a-cylinder position="0 0.52 0" radius="0.24" height="0.025" color="#7a4a2b" roughness="0.5" shadow></a-cylinder>
+    
+<a-cylinder position="0 0.26 0" radius="0.015" height="0.5" color="#2b2926" shadow></a-cylinder>
+    
+<a-cylinder position="0 0.02 0" radius="0.16" height="0.015" color="#2b2926" shadow></a-cylinder>
+    
+<a-cylinder position="0.07 0.575 0.07" radius="0.036" height="0.08" color="#f1ede4" roughness="0.3" shadow></a-cylinder>
   
-<a-cylinder position="-1.72 0.26 -1.87" radius="0.015" height="0.5" color="#2b2926" shadow></a-cylinder>
-  
-<a-cylinder position="-1.72 0.02 -1.87" radius="0.16" height="0.015" color="#2b2926" shadow></a-cylinder>
-  
-<a-cylinder position="-1.65 0.575 -1.8" radius="0.036" height="0.08" color="#f1ede4" roughness="0.3" shadow></a-cylinder>
+</a-entity>
   
 <!-- Sideboard, vase, picture -->
   
@@ -453,9 +547,188 @@ position="-6 4.1 -1.1"></a-entity>
   
 <a-entity position="1.45 0 0.75" rotation="0 38 0">
     
-<a-camera position="0 1.55 0" fov="68" look-controls wasd-controls="acceleration: 18"></a-camera>
+<a-camera id="view" position="0 1.55 0" fov="68" look-controls="magicWindowTrackingEnabled: false" wasd-controls="acceleration: 18"></a-camera>
   
 </a-entity>
 </a-scene>
+<script>
+// ---------- Design buttons ----------
+const $ = s => document.querySelector(s);
+const start = [...document.querySelectorAll('#design .on')];   // the options in use when the page opens
+// Change the color of every upholstered part; the legs and the cream pillow stay the same
+function color(c) {
+  
+document.querySelectorAll('.chairColor').forEach(e => e.setAttribute('soft', 'color', c));
+}
+// Layout A: chairs in an L shape for talking. Layout B: one chair by the window, one by the lamp for reading
+function place(id, x, z, turn) {
+  
+$(id).setAttribute('position', { x, y: 0.01, z });
+  
+$(id).setAttribute('rotation', { x: 0, y: turn, z: 0 });
+}
+function moveChair(layout) {
+  
+if (layout === 'A') {
+    
+place('#chair-1', -1.65, -1.2, 90);
+    
+place('#chair-2', -0.55, -2.5, 5);
+    
+$('#table').setAttribute('position', '-1.6 0 -2.25');
+  
+} else {
+    
+place('#chair-1', -1.55, -1.3, 105);
+    
+place('#chair-2', 1.1, -2.7, -35);
+    
+$('#table').setAttribute('position', '0.35 0 -2.75');
+  
+}
+}
+// Paint the back wall, or cover it with the wood finish
+let slats;
+function wall(c, finish) {
+  
+if (finish) slats = slats || draw(finish).image;
+  
+$('#backWall').setAttribute('material', { color: c, src: finish ? slats : '', repeat: '4 1' });
+}
+// Day: sun through the window. Evening: the floor lamp lights the room
+function light(time) {
+  
+const day = time === 'day';
+  
+$('#sun').setAttribute('light', 'intensity', day ? 7 : 0);
+  
+$('#lamp').setAttribute('light', { intensity: day ? 1.6 : 9, distance: day ? 5 : 9 });
+  
+$('#garden').getObject3D('mesh').material.color.set(day ? '#ffffff' : '#1c2a4a').multiplyScalar(day ? 1.8 : 0.5);
+  
+$('a-scene').object3D.environmentIntensity = day ? 1 : 0.3;
+}
+// Highlight the option in use: clear the other buttons between the same two separators
+function mark(button) {
+  
+for (const side of ['previousElementSibling', 'nextElementSibling'])
+    
+for (let b = button[side]; b && b.tagName === 'BUTTON'; b = b[side]) b.classList.remove('on');
+  
+button.classList.add('on');
+}
+function resetRoom() { start.forEach(b => b.click()); }
+// ---------- Mobile VR ----------
+const scene = $('a-scene'), view = $('#view'), enter = $('#enter'), exit = $('#exit'), reset = $('#reset'), statusText = $('#status');
+function startVR() {
+  
+const renderer = scene.renderer, stereo = new T.StereoCamera();
+  
+stereo.eyeSep = 0.064; stereo.aspect = 0.5;
+  
+const original = renderer.render.bind(renderer), size = new T.Vector2(), rad = T.MathUtils.degToRad;
+  
+const euler = new T.Euler(), q = new T.Quaternion(), z = new T.Vector3(0, 0, 1), up = new T.Vector3(0, 1, 0);
+  
+const fix = new T.Quaternion(-Math.sqrt(0.5), 0, 0, Math.sqrt(0.5));
+  
+let active = false, saved, raw = null, reference = null, timer;
+  
+// Left-right heading only, so the horizon stays level even if the phone starts tilted
+  
+const heading = quat => euler.setFromQuaternion(quat, 'YXZ').y;
+  
+function orientation(e) {
+    
+if (e.alpha == null || e.beta == null || e.gamma == null) return;
+    
+const angle = screen.orientation?.angle ?? window.orientation ?? 0;
+    
+euler.set(rad(e.beta), rad(e.alpha), -rad(e.gamma), 'YXZ');
+    
+raw = new T.Quaternion().setFromEuler(euler).multiply(fix).multiply(q.setFromAxisAngle(z, -rad(angle)));
+    
+if (reference === null) { reference = heading(raw); clearTimeout(timer); statusText.textContent = 'Tracking active'; }
+    
+view.object3D.quaternion.setFromAxisAngle(up, heading(saved) - reference).multiply(raw);
+  
+}
+  
+// Render the same scene from two separated eye cameras
+  
+renderer.render = function (world, camera) {
+    
+if (!active || camera !== scene.camera) return original(world, camera);
+    
+camera.updateMatrixWorld(true); stereo.update(camera);
+    
+renderer.getSize(size); const w = Math.floor(size.x / 2), h = size.y, shadows = renderer.shadowMap.autoUpdate;
+    
+renderer.setScissorTest(true);
+    
+renderer.setViewport(0, 0, w, h); renderer.setScissor(0, 0, w, h); original(world, stereo.cameraL);
+    
+renderer.shadowMap.autoUpdate = false;   // the right eye reuses the same shadows
+    
+renderer.setViewport(w, 0, size.x - w, h); renderer.setScissor(w, 0, size.x - w, h); original(world, stereo.cameraR);
+    
+renderer.shadowMap.autoUpdate = shadows;
+    
+renderer.setScissorTest(false); renderer.setViewport(0, 0, size.x, h);
+  
+};
+  
+function setMode(on) {
+    
+active = on;
+    
+view.setAttribute('look-controls', 'enabled', !on); view.setAttribute('wasd-controls', 'enabled', !on);
+    
+$('#design').hidden = enter.hidden = on; exit.hidden = reset.hidden = !on;
+  
+}
+  
+enter.onclick = async () => {
+    
+if (!window.isSecureContext) { statusText.textContent = 'Use HTTPS for sensors'; return; }
+    
+if (!window.DeviceOrientationEvent) { statusText.textContent = 'Orientation unavailable'; return; }
+    
+try {
+      
+if (typeof DeviceOrientationEvent.requestPermission === 'function' && await DeviceOrientationEvent.requestPermission() !== 'granted') {
+        
+statusText.textContent = 'Permission denied'; return;
+      
+}
+    
+} catch (e) { statusText.textContent = 'Sensor permission failed'; return; }
+    
+saved = view.object3D.quaternion.clone(); reference = null; raw = null;
+    
+setMode(true);
+    
+statusText.textContent = 'Waiting for sensor data; hold phone horizontally';
+    
+timer = setTimeout(() => { statusText.textContent = 'No sensor data on this device'; }, 4000);
+    
+window.addEventListener('deviceorientation', orientation);
+  
+};
+  
+reset.onclick = () => { if (raw) reference = heading(raw); };
+  
+exit.onclick = () => {
+    
+clearTimeout(timer); window.removeEventListener('deviceorientation', orientation);
+    
+view.object3D.quaternion.copy(saved); setMode(false);
+    
+statusText.textContent = 'Normal view';
+  
+};
+}
+scene.hasLoaded ? startVR() : scene.addEventListener('loaded', startVR);
+</script>
 </body>
 </html>
